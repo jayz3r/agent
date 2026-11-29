@@ -1,0 +1,32 @@
+'use client';
+
+import { fmt } from '@/lib/format';
+import type { Account } from '@/lib/types';
+import { Field, selectCls } from '../ui/primitives';
+
+export default function AccountSelect({
+  label = 'Счёт:',
+  accounts,
+  value,
+  onChange,
+}: {
+  label?: string;
+  accounts: Account[];
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  if (accounts.length === 0) {
+    return <p className="p-2 rounded bg-amber-50 text-amber-700 border border-amber-200">Нет подходящего счёта. Добавьте счёт на вкладке «Банк и Касса».</p>;
+  }
+  return (
+    <Field label={label}>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className={selectCls}>
+        {accounts.map((a) => (
+          <option key={a.id} value={a.id}>
+            {a.name} — {fmt(a.balance)} {a.currency}
+          </option>
+        ))}
+      </select>
+    </Field>
+  );
+}

@@ -1,0 +1,35 @@
+'use client';
+
+import { useState } from 'react';
+import { paidByStudent } from '@/lib/calc';
+import { fmtInt, num } from '@/lib/format';
+import type { Student } from '@/lib/types';
+import { useStore } from '@/store/useStore';
+import { Field, Modal, monoCls } from '../ui/primitives';
+import AccountSelect from './AccountSelect';
+
+export default function PaymentModal({ student, onClose }: { student: Student; onClose: () => void }) {
+  const recordPayment = useStore((s) => s.recordPayment);
+  const payments = useStore((s) => s.payments);
+  const accounts = useStore((s) => s.accounts).filter((a) => a.currency === 'KGS');
+
+  const debt = Math.max(0, student.kgsCost - paidByStudent(payments, student.id));
+  const [amount, setAmount] = useState(String(debt));
+  const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
+
+  const submit = async () => {
+    if (await recordPayment({ studentId: student.id, kgs: num(amount, 0), accountId })) onClose();
+  };
+
+  return (
+    <Modal title={`Принять оплату — ${student.name}`} onClose={onClose} onSubmit={submit} submitLabel="Принять" submitDisabled={accounts.length === 0}>
+      <p className="text-slate-500">
+        Долг по курсу: <b className="font-mono text-rose-600">{fmtInt(debt)} сом</b>
+      </p>
+      <Field label="Сумма оплаты (сом):">
+        <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className={monoCls} autoFocus />
+      </Field>
+      <AccountSelect label="Счёт зачисления:" accounts={accounts} value={accountId} onChange={setAccountId} />
+    </Modal>
+  );
+}

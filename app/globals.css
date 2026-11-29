@@ -1,0 +1,33 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Tailwind v4 defaults borders to currentColor; keep the v3 look of the original design. */
+@layer base {
+  *,
+  ::after,
+  ::before {
+    border-color: var(--color-gray-200);
+  }
+}
+
+body {
+  background-color: #f8fafc;
+  color: #1e293b;
+}
+
+.badge-soft-emerald { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.badge-soft-blue    { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+.badge-soft-amber   { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+.badge-soft-rose    { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
+.badge-soft-purple  { background: #faf5ff; color: #7e22ce; border: 1px solid #e9d5ff; }
+
+.custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
+.custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
+.custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+@media print {
+  body { background: #fff; }
+}
