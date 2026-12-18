@@ -20,13 +20,13 @@ export default function PasswordModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="Смена пароля" onClose={onClose} onSubmit={submit}>
       <Field label="Текущий пароль:">
-        <input type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} className={inputCls} autoFocus />
+        <input name="current" type="password" required autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} className={inputCls} />
       </Field>
       <Field label="Новый пароль (минимум 8 символов):">
-        <input type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} className={inputCls} />
+        <input name="next" type="password" required autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} className={inputCls} />
       </Field>
       <Field label="Повторите новый пароль:">
-        <input type="password" autoComplete="new-password" value={repeat} onChange={(e) => setRepeat(e.target.value)} className={inputCls} />
+        <input name="repeat" type="password" required autoComplete="new-password" value={repeat} onChange={(e) => setRepeat(e.target.value)} className={inputCls} />
       </Field>
     </Modal>
   );

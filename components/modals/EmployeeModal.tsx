@@ -30,23 +30,23 @@ export default function EmployeeModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="Добавить сотрудника" onClose={onClose} onSubmit={submit}>
       <Field label="ФИО сотрудника:">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Бакыт уулу Нурлан" className={inputCls} autoFocus />
+        <input name="name" required autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} placeholder="Бакыт уулу Нурлан" className={inputCls} />
       </Field>
       <Field label="Должность:">
-        <input value={position} onChange={(e) => setPosition(e.target.value)} placeholder="Куратор курса" className={inputCls} />
+        <input name="position" autoComplete="off" value={position} onChange={(e) => setPosition(e.target.value)} placeholder="Куратор курса" className={inputCls} />
       </Field>
       <Field label="Оклад Gross (сом):">
-        <input type="number" value={gross} onChange={(e) => setGross(e.target.value)} className={monoCls} />
+        <input name="gross" autoComplete="off" type="number" step="0.01" value={gross} onChange={(e) => setGross(e.target.value)} className={monoCls} />
       </Field>
       <div className="p-2.5 bg-slate-50 border rounded space-y-2">
         <label className="flex items-center gap-2">
-          <input type="checkbox" checked={isPensioner} onChange={(e) => setIsPensioner(e.target.checked)} className="rounded accent-emerald-600" />
+          <input name="isPensioner" autoComplete="off" type="checkbox" checked={isPensioner} onChange={(e) => setIsPensioner(e.target.checked)} className="rounded accent-emerald-600" />
           <span className="font-medium text-slate-700">Сотрудник пенсионного возраста</span>
         </label>
         <div className="text-[10px] text-slate-500">Пенсионеры платят 8% СФ (без ГНПФ). Обычные сотрудники — 10%.</div>
         <div className="flex justify-between items-center pt-1 border-t">
           <span>Спецвычет (сом):</span>
-          <input type="number" value={deduction} onChange={(e) => setDeduction(e.target.value)} className="w-20 p-1 border rounded text-right font-mono" />
+          <input name="deduction" autoComplete="off" aria-label="Спецвычет в сомах" type="number" step="0.01" value={deduction} onChange={(e) => setDeduction(e.target.value)} className="w-20 p-1 border rounded text-right font-mono" />
         </div>
       </div>
     </Modal>

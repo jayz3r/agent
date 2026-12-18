@@ -16,10 +16,12 @@ export default function PayrollTab() {
   const { payroll } = useSummary();
   const [open, setOpen] = useState(false);
 
+  const canDelete = useStore(s => s.me && s.permissions[s.me.role].deleteOp);
+
   return (
     <section className="space-y-4">
       <TabHeader
-        title="ФОТ и Зарплата сотрудников (Кыргызстан)"
+        title="Зарплата сотрудников"
         subtitle={
           <>
             СФ фирмы: <b>{config.firmSfRate}%</b> • Спецвычет: <b>{config.standardDeduction} сом</b> • СФ работника: <b>10%</b> (пенсионер: <b>8%</b>) • НДФЛ: <b>10%</b>
@@ -27,11 +29,11 @@ export default function PayrollTab() {
         }
       >
         <Btn tone="slate" onClick={() => setOpen(true)}>
-          <UserPlus size={12} />
+          <UserPlus size={16} />
           Добавить сотрудника
         </Btn>
         <Btn onClick={calculatePayroll}>
-          <Calculator size={12} />
+          <Calculator size={16} />
           Начислить зарплату за месяц
         </Btn>
       </TabHeader>
@@ -57,7 +59,7 @@ export default function PayrollTab() {
             <tr key={e.id} className="hover:bg-slate-50">
               <td className="p-3">
                 <div className="font-bold text-slate-900">{e.name}</div>
-                <div className="text-[10px] text-slate-400">{e.position}</div>
+                <div className="text-xs text-slate-500">{e.position}</div>
               </td>
               <td className="p-3">
                 <Badge tone={e.isPensioner ? 'amber' : 'blue'}>{e.isPensioner ? 'Пенсионер 8%' : 'Обычный 10%'}</Badge>
@@ -69,16 +71,17 @@ export default function PayrollTab() {
               <td className="p-3 font-mono font-bold text-emerald-700">{fmtInt(d.net)}</td>
               <td className="p-3 font-mono text-purple-700">{fmtInt(d.sfFirm)}</td>
               <td className="p-3 text-right">
-                <IconBtn onClick={() => deleteEmployee(e.id)} aria-label={`Удалить ${e.name}`}>
-                  <Trash size={13} />
-                </IconBtn>
+                {canDelete && <IconBtn onClick={() => { if (window.confirm(`Удалить запись «${e.name}»? Это действие нельзя отменить.`)) void deleteEmployee(e.id); }} aria-label={`Удалить ${e.name}`}>
+                  <Trash size={16} />
+                </IconBtn>}
               </td>
             </tr>
           );
         })}
         {employees.length > 0 && (
           <tr className="bg-slate-50 font-semibold">
-            <td className="p-3 text-slate-700" colSpan={2}>Итого</td>
+            <td className="p-3 text-slate-700" >Итого</td>
+            <td />
             <td className="p-3 font-mono">{fmtInt(payroll.gross)}</td>
             <td className="p-3 font-mono">{fmtInt(payroll.sfEmp)}</td>
             <td className="p-3" />

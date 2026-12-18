@@ -36,10 +36,10 @@ export default function TransferModal({ kind, onClose }: { kind: PrincipalTxType
     >
       <div className="grid grid-cols-2 gap-2">
         <Field label="Сумма (RUB):">
-          <input type="number" value={rub} onChange={(e) => setRub(e.target.value)} className={monoCls} autoFocus />
+          <input name="rub" autoComplete="off" type="number" step="0.01" value={rub} onChange={(e) => setRub(e.target.value)} className={monoCls} />
         </Field>
         <Field label="Курс НБКР:">
-          <input type="number" step="0.0001" value={rate} onChange={(e) => setRate(e.target.value)} className={monoCls} />
+          <input name="rate" autoComplete="off" type="number" step="0.0001" value={rate} onChange={(e) => setRate(e.target.value)} className={monoCls} />
         </Field>
       </div>
       <p className="text-slate-500">
@@ -52,7 +52,7 @@ export default function TransferModal({ kind, onClose }: { kind: PrincipalTxType
       </p>
       <AccountSelect label={send ? 'Списать со счёта:' : 'Зачислить на счёт:'} accounts={accounts} value={accountId} onChange={setAccountId} />
       <Field label="Описание (необязательно):">
-        <input value={desc} onChange={(e) => setDesc(e.target.value)} className={inputCls} />
+        <input name="desc" autoComplete="off" value={desc} onChange={(e) => setDesc(e.target.value)} className={inputCls} />
       </Field>
     </Modal>
   );

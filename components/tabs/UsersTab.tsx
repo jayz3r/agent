@@ -19,10 +19,10 @@ export default function UsersTab() {
 
   return (
     <section className="space-y-4">
-      <TabHeader title="Пользователи системы" subtitle="Добавлять новых пользователей имеет право исключительно Администратор">
+      <TabHeader title="Пользователи системы" subtitle="Участники организации и их роли">
         {perms.userManage && (
           <Btn onClick={() => setOpen(true)}>
-            <UserPlus size={12} />
+            <UserPlus size={16} />
             Создать пользователя
           </Btn>
         )}
@@ -46,13 +46,11 @@ export default function UsersTab() {
             <td className="p-3 font-mono text-slate-600">{u.email}</td>
             <td className="p-3 font-mono text-slate-600">{u.phone}</td>
             <td className="p-3 text-right">
-              {u.id !== meId ? (
-                <IconBtn onClick={() => deleteUser(u.id)} aria-label={`Удалить ${u.name}`}>
-                  <Trash size={13} />
+              {u.id === meId ? <span className="text-slate-500 text-xs">Это вы</span> : perms.deleteOp ? (
+                <IconBtn onClick={() => { if (window.confirm(`Удалить запись «${u.name}»? Это действие нельзя отменить.`)) void deleteUser(u.id); }} aria-label={`Удалить ${u.name}`}>
+                  <Trash size={16} />
                 </IconBtn>
-              ) : (
-                <span className="text-slate-400 text-[10px]">Это вы</span>
-              )}
+              ) : '—'}
             </td>
           </tr>
         ))}

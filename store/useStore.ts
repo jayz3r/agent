@@ -10,7 +10,6 @@ import type {
   PrincipalTxType,
   Role,
   ServerState,
-  TabId,
   User,
 } from '@/lib/types';
 
@@ -60,7 +59,6 @@ const emptyData: DataSlice = {
 interface UiState {
   status: Status;
   loadError: string;
-  activeTab: TabId;
   /** Month (YYYY-MM) of the printable agent report; '' = latest month with transactions */
   reportPeriod: string;
 }
@@ -72,10 +70,9 @@ export interface Actions {
   logout: () => Promise<void>;
   changePassword: (current: string, next: string) => Promise<boolean>;
 
-  setActiveTab: (tab: TabId) => void;
   setReportPeriod: (period: string) => void;
 
-  addStudent: (i: { name: string; phone: string; course: string; rubCost: number; initialPayKgs: number; accountId: string }) => Promise<boolean>;
+  addStudent: (i: { name: string; phone: string; course: string; rubCost: number; initialPayKgs: number; accountId?: string }) => Promise<boolean>;
   recordPayment: (i: { studentId: string; kgs: number; accountId: string }) => Promise<boolean>;
   deleteStudent: (id: string) => Promise<boolean>;
 
@@ -111,7 +108,7 @@ export const useStore = create<Store>()((set, get) => {
       return true;
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) {
-        set({ ...emptyData, status: 'anon', activeTab: 'dashboard' });
+        set({ ...emptyData, status: 'anon' });
         toast.error('Сессия истекла. Войдите снова');
       } else {
         toast.error(errorMessage(e));
@@ -126,7 +123,6 @@ export const useStore = create<Store>()((set, get) => {
     ...emptyData,
     status: 'loading',
     loadError: '',
-    activeTab: 'dashboard',
     reportPeriod: '',
 
     load: async () => {
@@ -143,9 +139,8 @@ export const useStore = create<Store>()((set, get) => {
     login: async (email, password) => {
       try {
         await api('/auth/login', { body: { email, password } });
-        set({ activeTab: 'dashboard' });
         await get().load();
-        return null;
+        return get().status === 'anon' ? 'Сессия не сохранилась. Проверьте, разрешены ли файлы cookie.' : null;
       } catch (e) {
         return errorMessage(e);
       }
@@ -153,12 +148,11 @@ export const useStore = create<Store>()((set, get) => {
 
     logout: async () => {
       await api('/auth/logout', { method: 'POST', body: {} }).catch(() => undefined);
-      set({ ...emptyData, status: 'anon', activeTab: 'dashboard', reportPeriod: '' });
+      set({ ...emptyData, status: 'anon', reportPeriod: '' });
     },
 
     changePassword: (current, next) => run(() => api('/auth/password', { method: 'PUT', body: { current, next } }), 'Пароль изменён'),
 
-    setActiveTab: (tab) => set({ activeTab: tab }),
     setReportPeriod: (period) => set({ reportPeriod: period }),
 
     addStudent: (i) => run(() => api('/students', { body: i }), `Студент ${i.name.trim()} добавлен`),

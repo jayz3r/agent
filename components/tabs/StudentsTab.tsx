@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-import { HandCoins, Plus, Trash } from 'lucide-react';
-import { paidByStudent, studentStatus } from '@/lib/calc';
+import { useDeferredValue, useMemo, useState } from 'react';
+import { HandCoins, Plus, Search, Trash } from 'lucide-react';
+import { paymentTotals, studentStatus } from '@/lib/calc';
 import { fmtInt } from '@/lib/format';
 import type { Student } from '@/lib/types';
 import { useStore } from '@/store/useStore';
@@ -23,20 +23,33 @@ export default function StudentsTab() {
   const [addOpen, setAddOpen] = useState(false);
   const [payFor, setPayFor] = useState<Student | null>(null);
 
+  const [search, setSearch] = useState('');
+  const query = useDeferredValue(search.trim().toLowerCase());
+  const visible = useMemo(() => query
+    ? students.filter(s => [s.name, s.phone, s.course].some(value => value.toLowerCase().includes(query)))
+    : students, [students, query]);
+  const totals = useMemo(() => paymentTotals(payments), [payments]);
+  const canDelete = useStore(s => s.me && s.permissions[s.me.role].deleteOp);
+
   return (
     <section className="space-y-4">
-      <TabHeader title="Ученики (Дебиторская задолженность сч. 1210)" subtitle="Курс: 40 000 руб. Оплата в сомах по курсу на день сделки.">
+      <TabHeader title="Ученики" subtitle="Счёт 1210 · Оплата в сомах по курсу на день сделки">
         <Btn onClick={() => setAddOpen(true)}>
-          <Plus size={12} />
+          <Plus size={16} />
           Добавить ученика
         </Btn>
       </TabHeader>
 
+      <label className="student-search">
+        <Search size={17} aria-hidden="true" />
+        <input name="search" type="search" placeholder="Имя, телефон или курс…" aria-label="Поиск учеников"
+          autoComplete="off" value={search} onChange={e => setSearch(e.target.value)} />
+      </label>
       <DataTable
         columns={[
           { label: 'ФИО / Контакт' },
           { label: 'Курс' },
-          { label: 'Стоимость (RUB / KGS)' },
+          { label: 'Стоимость' },
           { label: 'Оплачено (KGS)' },
           { label: 'Долг (1210)' },
           { label: 'Статус' },
@@ -44,22 +57,23 @@ export default function StudentsTab() {
         ]}
       >
         {students.length === 0 && <EmptyRow cols={7} text="Учеников пока нет — добавьте первого" />}
-        {students.map((s) => {
-          const paid = paidByStudent(payments, s.id);
+        {students.length > 0 && !visible.length && <EmptyRow cols={7} text="Ничего не найдено. Измените запрос." />}
+        {visible.map((s) => {
+          const paid = totals.get(s.id) ?? 0;
           const debt = Math.max(0, s.kgsCost - paid);
           const st = STATUS[studentStatus(s.kgsCost, paid)];
           return (
             <tr key={s.id} className="hover:bg-slate-50">
               <td className="p-3">
                 <div className="font-bold text-slate-900">{s.name}</div>
-                <div className="text-[10px] text-slate-400 font-mono">{s.phone}</div>
+                <div className="text-xs text-slate-500 font-mono">{s.phone}</div>
               </td>
               <td className="p-3 text-slate-600">{s.course}</td>
               <td className="p-3 font-mono">
-                {fmtInt(s.rubCost)} ₽ / <b>{fmtInt(s.kgsCost)}</b> сом
+                {fmtInt(s.rubCost)} руб. / <b>{fmtInt(s.kgsCost)}</b> сом
               </td>
               <td className="p-3 font-mono text-emerald-700 font-semibold">{fmtInt(paid)} сом</td>
-              <td className={`p-3 font-mono font-semibold ${debt > 0 ? 'text-rose-600' : 'text-slate-400'}`}>{fmtInt(debt)} сом</td>
+              <td className={`p-3 font-mono font-semibold ${debt > 0 ? 'text-rose-600' : 'text-slate-500'}`}>{fmtInt(debt)} сом</td>
               <td className="p-3">
                 <Badge tone={st.tone}>{st.label}</Badge>
               </td>
@@ -67,13 +81,13 @@ export default function StudentsTab() {
                 <div className="flex items-center justify-end gap-3">
                   {debt > 0 && (
                     <button onClick={() => setPayFor(s)} className="text-emerald-700 hover:text-emerald-900 font-semibold inline-flex items-center gap-1">
-                      <HandCoins size={13} />
+                      <HandCoins size={16} />
                       Принять оплату
                     </button>
                   )}
-                  <IconBtn onClick={() => deleteStudent(s.id)} aria-label={`Удалить ${s.name}`}>
-                    <Trash size={13} />
-                  </IconBtn>
+                  {canDelete && <IconBtn onClick={() => { if (window.confirm(`Удалить запись «${s.name}»? Это действие нельзя отменить.`)) void deleteStudent(s.id); }} aria-label={`Удалить ${s.name}`}>
+                    <Trash size={16} />
+                  </IconBtn>}
                 </div>
               </td>
             </tr>

@@ -15,7 +15,7 @@ export default function ToastContainer() {
   const items = useToastStore((s) => s.items);
   return (
     <div
-      className="fixed top-4 right-4 z-[60] flex flex-col gap-2 pointer-events-none print:hidden"
+      className="toasts fixed top-4 right-4 max-w-[calc(100vw-32px)] z-[60] flex flex-col gap-2 pointer-events-none print:hidden"
       role="status"
       aria-live="polite"
     >

@@ -20,24 +20,24 @@ export default function AccountModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="Добавить счет или кассу" onClose={onClose} onSubmit={submit}>
       <Field label="Название счета:">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="M-Bank Расчетный счет" className={inputCls} autoFocus />
+        <input name="name" required autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} placeholder="M-Bank Расчетный счет" className={inputCls} />
       </Field>
       <div className="grid grid-cols-2 gap-2">
         <Field label="Тип:">
-          <select value={type} onChange={(e) => setType(e.target.value as AccountType)} className={selectCls}>
+          <select name="type" autoComplete="off" value={type} onChange={(e) => setType(e.target.value as AccountType)} className={selectCls}>
             <option value="bank">Банк</option>
             <option value="cash">Касса</option>
           </select>
         </Field>
         <Field label="Валюта:">
-          <select value={currency} onChange={(e) => setCurrency(e.target.value as Currency)} className={selectCls}>
+          <select name="currency" autoComplete="off" value={currency} onChange={(e) => setCurrency(e.target.value as Currency)} className={selectCls}>
             <option value="KGS">KGS</option>
             <option value="RUB">RUB</option>
           </select>
         </Field>
       </div>
       <Field label="Начальный остаток:">
-        <input type="number" value={balance} onChange={(e) => setBalance(e.target.value)} className={monoCls} />
+        <input name="balance" autoComplete="off" type="number" step="0.01" value={balance} onChange={(e) => setBalance(e.target.value)} className={monoCls} />
       </Field>
     </Modal>
   );

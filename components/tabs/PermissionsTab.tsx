@@ -36,9 +36,9 @@ export default function PermissionsTab() {
 
   return (
     <section className="space-y-4">
-      <TabHeader title="Конструктор прав доступа (RBAC)" subtitle="Удаление и создание пользователей закреплено строго за Администратором.">
+      <TabHeader title="Права доступа" subtitle="Только администратор может удалять записи и создавать пользователей.">
         <Btn tone="amber" onClick={() => savePermissions(draft)}>
-          <Save size={12} />
+          <Save size={16} />
           Сохранить права
         </Btn>
       </TabHeader>
@@ -58,6 +58,7 @@ export default function PermissionsTab() {
                 <td key={role} className="p-3 text-center">
                   <input
                     type="checkbox"
+                    name={role + "-" + row.key}
                     checked={draft[role][row.key]}
                     disabled={locked}
                     onChange={() => toggle(role, row.key)}

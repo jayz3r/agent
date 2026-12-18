@@ -9,7 +9,7 @@ export default function AuditTab() {
 
   return (
     <section className="space-y-4">
-      <TabHeader title="Журнал аудита безопасности и удалений" subtitle="Доступен Администратору и Директору компании" />
+      <TabHeader title="Журнал аудита" subtitle="История действий пользователей" />
       <DataTable
         columns={[
           { label: 'Время' },
@@ -27,9 +27,9 @@ export default function AuditTab() {
             <tr key={a.id} className="hover:bg-slate-50">
               <td className="p-3 font-mono text-slate-500 whitespace-nowrap">{formatDateTime(a.ts)}</td>
               <td className="p-3 font-bold text-slate-800">{a.user}</td>
-              <td className="p-3 font-mono text-slate-500 text-[10px]">{a.role}</td>
+              <td className="p-3 font-mono text-slate-500 text-xs">{a.role}</td>
               <td className="p-3">
-                <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${danger ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                <span className={`px-1.5 py-0.5 rounded text-xs font-bold ${danger ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}`}>
                   {a.action}
                 </span>
               </td>

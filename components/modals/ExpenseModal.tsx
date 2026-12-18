@@ -23,7 +23,7 @@ export default function ExpenseModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="Внести расход" onClose={onClose} onSubmit={submit} submitLabel="Списать" submitDisabled={accounts.length === 0}>
       <Field label="Категория:">
-        <select value={category} onChange={(e) => setCategory(e.target.value)} className={selectCls}>
+        <select name="category" autoComplete="off" value={category} onChange={(e) => setCategory(e.target.value)} className={selectCls}>
           {EXPENSE_CATEGORIES.map((c) => (
             <option key={c.value} value={c.value}>
               {c.label}
@@ -32,10 +32,10 @@ export default function ExpenseModal({ onClose }: { onClose: () => void }) {
         </select>
       </Field>
       <Field label="Сумма (сом):">
-        <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className={monoCls} autoFocus />
+        <input name="amount" autoComplete="off" type="number" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className={monoCls} />
       </Field>
       <Field label="Описание:">
-        <input value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Накладная СДЭК №14981" className={inputCls} />
+        <input name="desc" required autoComplete="off" value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Накладная СДЭК №14981" className={inputCls} />
       </Field>
       <AccountSelect label="Списать со счёта:" accounts={accounts} value={accountId} onChange={setAccountId} />
     </Modal>

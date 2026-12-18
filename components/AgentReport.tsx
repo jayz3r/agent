@@ -1,6 +1,6 @@
 'use client';
 
-import { defaultReportPeriod } from '@/lib/calc';
+import { defaultReportPeriod, paymentTotals } from '@/lib/calc';
 import { fmtInt, MONTHS_FULL } from '@/lib/format';
 import { useStore } from '@/store/useStore';
 
@@ -20,10 +20,11 @@ export default function AgentReport() {
   const sentRub = txs.filter((t) => t.type === 'send_to_principal' && inPeriod(t.date)).reduce((a, t) => a + t.rub, 0);
   const rewardRub = txs.filter((t) => t.type === 'receive_reward' && inPeriod(t.date)).reduce((a, t) => a + t.rub, 0);
 
+  const totals = paymentTotals(payments, period);
   const rows = students
     .map((s) => ({
       student: s,
-      paidKgs: payments.filter((p) => p.studentId === s.id && inPeriod(p.date)).reduce((a, p) => a + p.kgs, 0),
+      paidKgs: totals.get(s.id) ?? 0,
     }))
     .filter((r) => r.paidKgs > 0);
 

@@ -20,7 +20,7 @@ export default function AccountSelect({
   }
   return (
     <Field label={label}>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className={selectCls}>
+      <select name="value" autoComplete="off" value={value} onChange={(e) => onChange(e.target.value)} className={selectCls}>
         {accounts.map((a) => (
           <option key={a.id} value={a.id}>
             {a.name} — {fmt(a.balance)} {a.currency}

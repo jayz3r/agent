@@ -23,19 +23,19 @@ export default function UserModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="Создать пользователя" onClose={onClose} onSubmit={submit} submitLabel="Создать">
       <Field label="ФИО:">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Кубанычбеков Алмаз" className={inputCls} autoFocus />
+        <input name="name" required autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} placeholder="Кубанычбеков Алмаз" className={inputCls} />
       </Field>
       <Field label="Email / Логин:">
-        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="almaz@agent-edu.kg" className={inputCls} />
+        <input name="email" required autoComplete="off" type="email" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="almaz@agent-edu.kg" className={inputCls} />
       </Field>
       <Field label="Телефон:">
-        <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+996 555 00-00-00" className={inputCls} />
+        <input name="phone" autoComplete="off" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+996 555 00-00-00" className={inputCls} />
       </Field>
       <Field label="Пароль (минимум 8 символов):">
-        <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} />
+        <input name="password" type="password" required autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} />
       </Field>
       <Field label="Роль:">
-        <select value={role} onChange={(e) => setRole(e.target.value as Role)} className={selectCls}>
+        <select name="role" autoComplete="off" value={role} onChange={(e) => setRole(e.target.value as Role)} className={selectCls}>
           {ASSIGNABLE.map((r) => (
             <option key={r} value={r}>
               {ROLE_LABELS[r]}

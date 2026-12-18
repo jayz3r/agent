@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { paidByStudent } from '@/lib/calc';
+import { paidByStudent, round2 } from '@/lib/calc';
 import { fmtInt, num } from '@/lib/format';
 import type { Student } from '@/lib/types';
 import { useStore } from '@/store/useStore';
@@ -13,7 +13,7 @@ export default function PaymentModal({ student, onClose }: { student: Student; o
   const payments = useStore((s) => s.payments);
   const accounts = useStore((s) => s.accounts).filter((a) => a.currency === 'KGS');
 
-  const debt = Math.max(0, student.kgsCost - paidByStudent(payments, student.id));
+  const debt = Math.max(0, round2(student.kgsCost - paidByStudent(payments, student.id)));
   const [amount, setAmount] = useState(String(debt));
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
 
@@ -27,7 +27,7 @@ export default function PaymentModal({ student, onClose }: { student: Student; o
         Долг по курсу: <b className="font-mono text-rose-600">{fmtInt(debt)} сом</b>
       </p>
       <Field label="Сумма оплаты (сом):">
-        <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className={monoCls} autoFocus />
+        <input name="amount" autoComplete="off" type="number" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} className={monoCls} />
       </Field>
       <AccountSelect label="Счёт зачисления:" accounts={accounts} value={accountId} onChange={setAccountId} />
     </Modal>

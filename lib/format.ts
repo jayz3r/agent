@@ -13,6 +13,10 @@ export const MONTHS_FULL = [
   'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь',
 ];
 
+const businessDate = new Intl.DateTimeFormat('ru-RU', { timeZone: 'UTC' });
+/** The API sends date-only values. Local time zone shifts must not change their day. */
+export const fmtDate = (iso: string) => businessDate.format(new Date(iso));
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Local date as YYYY-MM-DD */

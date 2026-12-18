@@ -28,16 +28,16 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="Параметры законодательства КР" onClose={onClose} onSubmit={submit}>
       <Field label="СФ фирмы (работодатель) %:">
-        <input type="number" step="0.01" value={firmSf} onChange={(e) => setFirmSf(e.target.value)} className={monoCls} autoFocus />
+        <input name="firmSf" autoComplete="off" type="number" step="0.01" value={firmSf} onChange={(e) => setFirmSf(e.target.value)} className={monoCls} />
       </Field>
       <Field label="Спецвычет по НДФЛ (сом):">
-        <input type="number" step="10" value={deduction} onChange={(e) => setDeduction(e.target.value)} className={monoCls} />
+        <input name="deduction" autoComplete="off" type="number" step="10" value={deduction} onChange={(e) => setDeduction(e.target.value)} className={monoCls} />
       </Field>
       <Field label="Единый налог с вознаграждения агента, %:">
-        <input type="number" step="0.01" value={tax} onChange={(e) => setTax(e.target.value)} className={monoCls} />
+        <input name="tax" autoComplete="off" type="number" step="0.01" value={tax} onChange={(e) => setTax(e.target.value)} className={monoCls} />
       </Field>
       <Field label="Курс RUB/KGS (НБКР):">
-        <input type="number" step="0.0001" value={rateStr} onChange={(e) => setRateStr(e.target.value)} className={monoCls} />
+        <input name="rateStr" autoComplete="off" type="number" step="0.0001" value={rateStr} onChange={(e) => setRateStr(e.target.value)} className={monoCls} />
       </Field>
     </Modal>
   );
