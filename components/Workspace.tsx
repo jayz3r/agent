@@ -1,5 +1,7 @@
 'use client';
 
+import { usePreferences } from '@/components/Preferences';
+
 import { lazy, Suspense, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { canSeeTab } from '@/lib/access';
@@ -24,6 +26,7 @@ const tabs = {
 } satisfies Record<TabId, React.ComponentType>;
 
 export default function Workspace() {
+  const { t } = usePreferences();
   const requested = useSearchParams().get('tab') as TabId | null;
   const user = useActiveUser();
   const perms = usePerms();
@@ -34,16 +37,16 @@ export default function Workspace() {
 
   return (
     <div className="workspace">
-      <a className="skip" href="#content">К содержимому</a>
+      <a className="skip" href="#content">{t('К содержимому')}</a>
       <aside className="rail"><Sidebar tab={tab} /></aside>
-      <dialog className="drawer" aria-label="Разделы" ref={menu}
+      <dialog className="drawer" aria-label={t('Разделы')} ref={menu}
         onClick={e => { if (e.target === e.currentTarget) menu.current?.close(); }}>
         <Sidebar tab={tab} close={() => menu.current?.close()} />
       </dialog>
       <div className="work-area">
         <Header openMenu={() => menu.current?.showModal()} />
         <main key={tab} id="content" tabIndex={-1} className="custom-scroll">
-          <Suspense fallback={<p role="status">Загрузка…</p>}>
+          <Suspense fallback={<p role="status">{t('Загрузка…')}</p>}>
             <Tab />
           </Suspense>
         </main>

@@ -1,5 +1,7 @@
 'use client';
 
+import { usePreferences } from '@/components/Preferences';
+
 import { useState } from 'react';
 import { Calculator, Trash, UserPlus } from 'lucide-react';
 import { fmtInt } from '@/lib/format';
@@ -9,6 +11,7 @@ import EmployeeModal from '../modals/EmployeeModal';
 import { Badge, Btn, DataTable, EmptyRow, IconBtn, TabHeader } from '../ui/primitives';
 
 export default function PayrollTab() {
+  const { t, ky } = usePreferences();
   const employees = useStore((s) => s.employees);
   const config = useStore((s) => s.config);
   const deleteEmployee = useStore((s) => s.deleteEmployee);
@@ -21,38 +24,38 @@ export default function PayrollTab() {
   return (
     <section className="space-y-4">
       <TabHeader
-        title="Зарплата сотрудников"
+        title={t('Зарплата сотрудников')}
         subtitle={
           <>
-            СФ фирмы: <b>{config.firmSfRate}%</b> • Спецвычет: <b>{config.standardDeduction} сом</b> • СФ работника: <b>10%</b> (пенсионер: <b>8%</b>) • НДФЛ: <b>10%</b>
+            {t('СФ фирмы:')} <b>{config.firmSfRate}%</b> {t('• Спецвычет:')} <b>{config.standardDeduction} сом</b> {t('• СФ работника:')} <b>10%</b> {t('(пенсионер:')} <b>8%</b>{t(') • НДФЛ:')} <b>10%</b>
           </>
         }
       >
         <Btn tone="slate" onClick={() => setOpen(true)}>
           <UserPlus size={16} />
-          Добавить сотрудника
+          {t('Добавить сотрудника')}
         </Btn>
         <Btn onClick={calculatePayroll}>
           <Calculator size={16} />
-          Начислить зарплату за месяц
+          {t('Начислить зарплату за месяц')}
         </Btn>
       </TabHeader>
 
       <DataTable
-        header={<div className="p-3 border-b border-slate-100 text-xs font-bold text-slate-700">Штатное расписание</div>}
+        header={<div className="p-3 border-b border-slate-100 text-xs font-bold text-slate-700">{t('Штатное расписание')}</div>}
         columns={[
-          { label: 'ФИО / Должность' },
-          { label: 'Статус СФ' },
-          { label: 'Оклад (Gross)' },
-          { label: 'СФ работника' },
-          { label: 'Вычет' },
-          { label: 'НДФЛ (10%)' },
-          { label: 'На руки (Net)' },
-          { label: `СФ фирмы (${config.firmSfRate}%)` },
-          { label: 'Действие', className: 'text-right' },
+          { label: t('ФИО / Должность') },
+          { label: t('Статус СФ') },
+          { label: t('Оклад (Gross)') },
+          { label: t('СФ работника') },
+          { label: t('Вычет') },
+          { label: t('НДФЛ (10%)') },
+          { label: t('На руки (Net)') },
+          { label: (ky ? `Иш берүүчүнүн төгүмү (${config.firmSfRate}%)` : `СФ фирмы (${config.firmSfRate}%)`) },
+          { label: t('Действие'), className: 'text-right' },
         ]}
       >
-        {employees.length === 0 && <EmptyRow cols={9} text="Сотрудников пока нет" />}
+        {employees.length === 0 && <EmptyRow cols={9} text={t('Сотрудников пока нет')} />}
         {employees.map((e) => {
           const d = e.details; // calculated on the server
           return (
@@ -62,7 +65,7 @@ export default function PayrollTab() {
                 <div className="text-xs text-slate-500">{e.position}</div>
               </td>
               <td className="p-3">
-                <Badge tone={e.isPensioner ? 'amber' : 'blue'}>{e.isPensioner ? 'Пенсионер 8%' : 'Обычный 10%'}</Badge>
+                <Badge tone={e.isPensioner ? 'amber' : 'blue'}>{e.isPensioner ? t('Пенсионер 8%') : t('Обычный 10%')}</Badge>
               </td>
               <td className="p-3 font-mono font-semibold">{fmtInt(d.gross)}</td>
               <td className="p-3 font-mono text-slate-600">{fmtInt(d.sfEmp)}</td>
@@ -71,7 +74,7 @@ export default function PayrollTab() {
               <td className="p-3 font-mono font-bold text-emerald-700">{fmtInt(d.net)}</td>
               <td className="p-3 font-mono text-purple-700">{fmtInt(d.sfFirm)}</td>
               <td className="p-3 text-right">
-                {canDelete && <IconBtn onClick={() => { if (window.confirm(`Удалить запись «${e.name}»? Это действие нельзя отменить.`)) void deleteEmployee(e.id); }} aria-label={`Удалить ${e.name}`}>
+                {canDelete && <IconBtn onClick={() => { if (window.confirm((ky ? `«${e.name}» жазуусу өчүрүлсүнбү? Бул аракетти артка кайтаруу мүмкүн эмес.` : `Удалить запись «${e.name}»? Это действие нельзя отменить.`))) void deleteEmployee(e.id); }} aria-label={(ky ? `Өчүрүү — ${e.name}` : `Удалить ${e.name}`)}>
                   <Trash size={16} />
                 </IconBtn>}
               </td>
@@ -80,7 +83,7 @@ export default function PayrollTab() {
         })}
         {employees.length > 0 && (
           <tr className="bg-slate-50 font-semibold">
-            <td className="p-3 text-slate-700" >Итого</td>
+            <td className="p-3 text-slate-700" >{t('Итого')}</td>
             <td />
             <td className="p-3 font-mono">{fmtInt(payroll.gross)}</td>
             <td className="p-3 font-mono">{fmtInt(payroll.sfEmp)}</td>

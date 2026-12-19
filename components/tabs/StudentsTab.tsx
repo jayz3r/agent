@@ -1,5 +1,7 @@
 'use client';
 
+import { usePreferences } from '@/components/Preferences';
+
 import { useDeferredValue, useMemo, useState } from 'react';
 import { HandCoins, Plus, Search, Trash } from 'lucide-react';
 import { paymentTotals, studentStatus } from '@/lib/calc';
@@ -17,6 +19,7 @@ const STATUS = {
 } as const;
 
 export default function StudentsTab() {
+  const { t, ky } = usePreferences();
   const students = useStore((s) => s.students);
   const payments = useStore((s) => s.payments);
   const deleteStudent = useStore((s) => s.deleteStudent);
@@ -33,31 +36,31 @@ export default function StudentsTab() {
 
   return (
     <section className="space-y-4">
-      <TabHeader title="Ученики" subtitle="Счёт 1210 · Оплата в сомах по курсу на день сделки">
+      <TabHeader title={t('Ученики')} subtitle={t('Счёт 1210 · Оплата в сомах по курсу на день сделки')}>
         <Btn onClick={() => setAddOpen(true)}>
           <Plus size={16} />
-          Добавить ученика
+          {t('Добавить ученика')}
         </Btn>
       </TabHeader>
 
       <label className="student-search">
         <Search size={17} aria-hidden="true" />
-        <input name="search" type="search" placeholder="Имя, телефон или курс…" aria-label="Поиск учеников"
+        <input name="search" type="search" placeholder={t('Имя, телефон или курс…')} aria-label={t('Поиск учеников')}
           autoComplete="off" value={search} onChange={e => setSearch(e.target.value)} />
       </label>
       <DataTable
         columns={[
-          { label: 'ФИО / Контакт' },
-          { label: 'Курс' },
-          { label: 'Стоимость' },
-          { label: 'Оплачено (KGS)' },
-          { label: 'Долг (1210)' },
-          { label: 'Статус' },
-          { label: 'Действия', className: 'text-right' },
+          { label: t('ФИО / Контакт') },
+          { label: t('Курс') },
+          { label: t('Стоимость') },
+          { label: t('Оплачено (KGS)') },
+          { label: t('Долг (1210)') },
+          { label: t('Статус') },
+          { label: t('Действия'), className: 'text-right' },
         ]}
       >
-        {students.length === 0 && <EmptyRow cols={7} text="Учеников пока нет — добавьте первого" />}
-        {students.length > 0 && !visible.length && <EmptyRow cols={7} text="Ничего не найдено. Измените запрос." />}
+        {students.length === 0 && <EmptyRow cols={7} text={t('Учеников пока нет — добавьте первого')} />}
+        {students.length > 0 && !visible.length && <EmptyRow cols={7} text={t('Ничего не найдено. Измените запрос.')} />}
         {visible.map((s) => {
           const paid = totals.get(s.id) ?? 0;
           const debt = Math.max(0, s.kgsCost - paid);
@@ -75,17 +78,17 @@ export default function StudentsTab() {
               <td className="p-3 font-mono text-emerald-700 font-semibold">{fmtInt(paid)} сом</td>
               <td className={`p-3 font-mono font-semibold ${debt > 0 ? 'text-rose-600' : 'text-slate-500'}`}>{fmtInt(debt)} сом</td>
               <td className="p-3">
-                <Badge tone={st.tone}>{st.label}</Badge>
+                <Badge tone={st.tone}>{t(st.label)}</Badge>
               </td>
               <td className="p-3 text-right">
                 <div className="flex items-center justify-end gap-3">
                   {debt > 0 && (
                     <button onClick={() => setPayFor(s)} className="text-emerald-700 hover:text-emerald-900 font-semibold inline-flex items-center gap-1">
                       <HandCoins size={16} />
-                      Принять оплату
+                      {t('Принять оплату')}
                     </button>
                   )}
-                  {canDelete && <IconBtn onClick={() => { if (window.confirm(`Удалить запись «${s.name}»? Это действие нельзя отменить.`)) void deleteStudent(s.id); }} aria-label={`Удалить ${s.name}`}>
+                  {canDelete && <IconBtn onClick={() => { if (window.confirm((ky ? `«${s.name}» жазуусу өчүрүлсүнбү? Бул аракетти артка кайтаруу мүмкүн эмес.` : `Удалить запись «${s.name}»? Это действие нельзя отменить.`))) void deleteStudent(s.id); }} aria-label={(ky ? `Өчүрүү — ${s.name}` : `Удалить ${s.name}`)}>
                     <Trash size={16} />
                   </IconBtn>}
                 </div>

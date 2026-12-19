@@ -1,5 +1,6 @@
 'use client';
 
+import { usePreferences } from '../Preferences';
 import { CircleCheck, CircleX, Info } from 'lucide-react';
 import { useToastStore } from '@/lib/toast';
 
@@ -12,6 +13,7 @@ const STYLES = {
 const ICONS = { success: CircleCheck, error: CircleX, info: Info } as const;
 
 export default function ToastContainer() {
+  const { t: translate } = usePreferences();
   const items = useToastStore((s) => s.items);
   return (
     <div
@@ -27,7 +29,7 @@ export default function ToastContainer() {
             className={`pointer-events-auto p-2.5 rounded-lg shadow-md border text-xs font-medium flex items-center gap-1.5 ${STYLES[t.type]}`}
           >
             <Icon size={14} />
-            <span>{t.msg}</span>
+            <span>{translate(t.msg)}</span>
           </div>
         );
       })}

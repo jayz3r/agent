@@ -1,5 +1,7 @@
 'use client';
 
+import { usePreferences } from '@/components/Preferences';
+
 import { useState } from 'react';
 import {
   BookText, LayoutDashboard, History, GraduationCap, Handshake, IdCard, Landmark, KeyRound,
@@ -34,6 +36,7 @@ const groups: { title: string; items: [TabId, string, LucideIcon][] }[] = [
 ];
 
 export default function Sidebar({ tab, close }: { tab: TabId; close?: () => void }) {
+  const { t } = usePreferences();
   const logout = useStore((s) => s.logout);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const count = useStore((s) => s.students.length);
@@ -44,14 +47,14 @@ export default function Sidebar({ tab, close }: { tab: TabId; close?: () => void
     <div className="sidebar">
       <div className="sidebar-top">
         <Brand />
-        {close && <button className="tool" aria-label="Закрыть меню" onClick={close}><X size={20} /></button>}
+        {close && <button className="tool" aria-label={t('Закрыть меню')} onClick={close}><X size={20} /></button>}
       </div>
-      <nav className="custom-scroll" aria-label="Разделы">
+      <nav className="custom-scroll" aria-label={t('Разделы')}>
         {groups.map(({ title, items }) => {
           const allowed = items.filter(([id]) => canSeeTab(id, user.role, perms));
           return allowed.length ? (
-            <div key={title}>
-              <p>{title}</p>
+            <div key={t(title)}>
+              <p>{t(title)}</p>
               {allowed.map(([id, label, Icon]) => (
                 <a key={id} href={id === 'dashboard' ? '/' : '/?tab=' + id}
                   aria-current={tab === id ? 'page' : undefined}
@@ -61,7 +64,7 @@ export default function Sidebar({ tab, close }: { tab: TabId; close?: () => void
                     if (tab !== id) window.history.pushState(null, '', e.currentTarget.href);
                     close?.();
                   }}>
-                  <Icon size={18} aria-hidden="true" /> {label}
+                  <Icon size={18} aria-hidden="true" /> {t(label)}
                   {id === 'students' && <span>{count}</span>}
                 </a>
               ))}
@@ -74,12 +77,12 @@ export default function Sidebar({ tab, close }: { tab: TabId; close?: () => void
           <span className="avatar">{user.name.charAt(0)}</span>
           <div className="min-w-0">
             <strong className="block truncate">{user.name}</strong>
-            <small>{ROLE_LABELS[user.role]}</small>
+            <small>{t(ROLE_LABELS[user.role])}</small>
           </div>
         </div>
         <div className="flex justify-between mt-2">
-          <button onClick={() => setPasswordOpen(true)}><KeyRound size={15} />Сменить пароль</button>
-          <button onClick={() => { window.history.replaceState(null, '', '/'); void logout(); }}><LogOut size={15} />Выйти</button>
+          <button onClick={() => setPasswordOpen(true)}><KeyRound size={15} />{t('Сменить пароль')}</button>
+          <button onClick={() => { window.history.replaceState(null, '', '/'); void logout(); }}><LogOut size={15} />{t('Выйти')}</button>
         </div>
       </div>
       {passwordOpen && <PasswordModal onClose={() => setPasswordOpen(false)} />}

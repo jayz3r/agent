@@ -1,5 +1,7 @@
 'use client';
 
+import { usePreferences } from '@/components/Preferences';
+
 import { useState } from 'react';
 import { Save } from 'lucide-react';
 import type { PermKey, Permissions, Role } from '@/lib/types';
@@ -27,6 +29,7 @@ const ROWS: { key: PermKey; label: string; adminOnly?: boolean }[] = [
 ];
 
 export default function PermissionsTab() {
+  const { t } = usePreferences();
   const permissions = useStore((s) => s.permissions);
   const savePermissions = useStore((s) => s.savePermissions);
   const [draft, setDraft] = useState<Permissions>(() => structuredClone(permissions));
@@ -36,22 +39,22 @@ export default function PermissionsTab() {
 
   return (
     <section className="space-y-4">
-      <TabHeader title="Права доступа" subtitle="Только администратор может удалять записи и создавать пользователей.">
+      <TabHeader title={t('Права доступа')} subtitle={t('Только администратор может удалять записи и создавать пользователей.')}>
         <Btn tone="amber" onClick={() => savePermissions(draft)}>
           <Save size={16} />
-          Сохранить права
+          {t('Сохранить права')}
         </Btn>
       </TabHeader>
 
       <DataTable
         columns={[
-          { label: 'Модуль / Функция' },
-          ...ROLES.map((r) => ({ label: r.label, className: 'text-center' })),
+          { label: t('Модуль / Функция') },
+          ...ROLES.map((r) => ({ label: t(r.label), className: 'text-center' })),
         ]}
       >
         {ROWS.map((row) => (
           <tr key={row.key} className="hover:bg-slate-50">
-            <td className="p-3 font-medium text-slate-700">{row.label}</td>
+            <td className="p-3 font-medium text-slate-700">{t(row.label)}</td>
             {ROLES.map(({ role, label }) => {
               const locked = role === 'admin' || row.adminOnly;
               return (
@@ -62,7 +65,7 @@ export default function PermissionsTab() {
                     checked={draft[role][row.key]}
                     disabled={locked}
                     onChange={() => toggle(role, row.key)}
-                    aria-label={`${row.label}: ${label}`}
+                    aria-label={`${t(row.label)}: ${t(label)}`}
                     className="accent-emerald-600 w-4 h-4 disabled:opacity-60"
                   />
                 </td>

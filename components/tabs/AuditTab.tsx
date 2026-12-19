@@ -1,26 +1,29 @@
 'use client';
 
+import { usePreferences } from '@/components/Preferences';
+
 import { formatDateTime } from '@/lib/format';
 import { useStore } from '@/store/useStore';
 import { DataTable, EmptyRow, TabHeader } from '../ui/primitives';
 
 export default function AuditTab() {
+  const { t } = usePreferences();
   const trail = useStore((s) => s.auditTrail);
 
   return (
     <section className="space-y-4">
-      <TabHeader title="Журнал аудита" subtitle="История действий пользователей" />
+      <TabHeader title={t('Журнал аудита')} subtitle={t('История действий пользователей')} />
       <DataTable
         columns={[
-          { label: 'Время' },
-          { label: 'Пользователь' },
-          { label: 'Роль' },
-          { label: 'Действие' },
-          { label: 'Объект' },
-          { label: 'Детали' },
+          { label: t('Время') },
+          { label: t('Пользователь') },
+          { label: t('Роль') },
+          { label: t('Действие') },
+          { label: t('Объект') },
+          { label: t('Детали') },
         ]}
       >
-        {trail.length === 0 && <EmptyRow cols={6} text="Записей аудита пока нет" />}
+        {trail.length === 0 && <EmptyRow cols={6} text={t('Записей аудита пока нет')} />}
         {trail.map((a) => {
           const danger = a.action.includes('DELETE') || a.action.includes('REJECTED');
           return (

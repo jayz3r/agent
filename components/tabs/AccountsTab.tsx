@@ -1,5 +1,7 @@
 'use client';
 
+import { usePreferences } from '@/components/Preferences';
+
 import { useState } from 'react';
 import { Banknote, Landmark, Plus } from 'lucide-react';
 import { fmt } from '@/lib/format';
@@ -8,19 +10,20 @@ import AccountModal from '../modals/AccountModal';
 import { Btn, TabHeader } from '../ui/primitives';
 
 export default function AccountsTab() {
+  const { t } = usePreferences();
   const accounts = useStore((s) => s.accounts);
   const [open, setOpen] = useState(false);
 
   return (
     <section className="space-y-4">
-      <TabHeader title="Банк и касса" subtitle="Остатки на банковских счетах (1110) и в кассах (1120)">
+      <TabHeader title={t('Банк и касса')} subtitle={t('Остатки на банковских счетах (1110) и в кассах (1120)')}>
         <Btn onClick={() => setOpen(true)}>
           <Plus size={16} />
-          Добавить счет
+          {t('Добавить счет')}
         </Btn>
       </TabHeader>
 
-      {!accounts.length && <p className="account">Счетов пока нет. Добавьте первый счёт или кассу.</p>}
+      {!accounts.length && <p className="account">{t('Счетов пока нет. Добавьте первый счёт или кассу.')}</p>}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
         {accounts.map((a) => {
           const Icon = a.type === 'bank' ? Landmark : Banknote;

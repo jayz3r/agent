@@ -305,3 +305,69 @@ body:has(.sheet[open]) > .toasts { display: none; }
   .legend { gap: 8px; font-size: 11px; }
   .sidebar-top { padding: 0 14px; }
 }
+
+.login-top, .preferences { display:flex; align-items:center; gap:8px; }
+.login-top { width:100%; justify-content:space-between; }
+.preferences .tool:first-child { width:auto; gap:6px; padding:0 10px; font-weight:600; font-size:12px; }
+.login-top .brand { width:auto; }
+@media(max-width:760px) {
+  .login-top { max-width:410px; }
+  .login-top .brand { width:auto; gap:5px; }
+  .preferences { gap:5px; }
+  .login-top .brand span, .preferences button:first-child svg { display:none; }
+  .login-top .brand { font-size:17px; }
+}
+@media(max-width:590px) {
+  .topline { flex-wrap:wrap; padding-block:9px; min-height:auto; }
+  .topline > b { flex:1; }
+  .exchange { order:1; width:100%; height:26px; padding:0; justify-content:flex-start; }
+  .exchange > svg { display:block; }
+  .exchange button { padding:5px 10px; }
+  .topline .tool { width:36px; height:36px; }
+}
+:lang(ky) .sidebar a { line-height:1.35; }
+:lang(ky) .metric > div { line-height:1.35; }
+:lang(ky) .metric span { flex-shrink:0; }
+@media screen {
+  html[data-theme=dark] {
+    color-scheme:dark;
+    --ink:#edf6f6; --muted:#afc2c8; --accent:#68dfca;
+    --canvas:#0c161c; --surface:#14232a; --raised:#20353c;
+    --line:#30464e; --tint:#163f3d;
+    --color-slate-50:#1b2d35; --color-slate-100:#273c45;
+    --color-slate-200:#344952; --color-slate-300:#49606a;
+    --color-slate-400:#9db4bd; --color-slate-500:#abc1c8;
+    --color-slate-600:#bdd0d6; --color-slate-700:#d0dfe4;
+    --color-slate-800:#deebef; --color-slate-900:#f1f7fa;
+    --color-gray-200:#344952;
+  }
+  [data-theme=dark] :is(.rail,.topline,.panel,.metric,.data,.account,.sheet,.drawer,.expense-ring>div,.student-search,.bg-white,.view-switch button[aria-pressed=true]) {
+    background:var(--surface); color:var(--ink);
+  }
+  [data-theme=dark] .login { background:var(--canvas); }
+  [data-theme=dark] :is(.entry,.student-search,.sheet input:not([type=checkbox]),.sheet select,.tab-title input) {
+    background:var(--surface); border-color:#47616c; color:var(--ink);
+  }
+  [data-theme=dark] :is(.sheet input:not([type=checkbox]),.sheet select,.tab-title input) { background:var(--canvas); }
+  [data-theme=dark] :is(.entry button,.entry input::placeholder,.login footer,.sidebar nav p,.sidebar a,.metric>div,.data thead) { color:var(--muted); }
+  [data-theme=dark] :is(.sidebar a[aria-current],.sidebar a:hover,.avatar,.tool:hover,.entry:focus-within,.view-switch button[aria-pressed=true]) { color:var(--accent); background:var(--tint); }
+  [data-theme=dark] :is(.data tr:hover,.data tbody tr:nth-child(even),.view-switch,.sidebar a span,.data thead,.data td .icon-action,.help-text) { background:var(--raised); color:var(--muted); }
+  [data-theme=dark] .sign-in { background:#08796d; }
+  [data-theme=dark] .sign-in:hover { background:#03665b; }
+  [data-theme=dark] .action:is(.bg-slate-800,.bg-slate-700) { background:#38535f; }
+  [data-theme=dark] .action:is(.bg-slate-800,.bg-slate-700):hover { background:#456572; }
+  [data-theme=dark] .pair div { color:var(--canvas); }
+  [data-theme=dark] .flows { --transit:#507f86; --revenue:#5ad8ba; }
+  [data-theme=dark] :is(.text-emerald-700,.text-teal-700,.text-emerald-900) { color:#67e4c3; }
+  [data-theme=dark] :is(.text-rose-600,.text-rose-700) { color:#ff97ab; }
+  [data-theme=dark] .text-purple-700 { color:#c9b1ff; }
+  [data-theme=dark] .text-blue-700 { color:#9bc7ff; }
+  [data-theme=dark] .text-amber-600 { color:#ffcb79; }
+  [data-theme=dark] :is(.bg-rose-50,.badge-soft-rose,.bg-rose-100) { background:#472533; color:#ffa4b2; border-color:#773e50; }
+  [data-theme=dark] :is(.bg-emerald-50,.badge-soft-emerald,.bg-emerald-100) { background:#123f38; color:#80e7c6; border-color:#286055; }
+  [data-theme=dark] :is(.bg-blue-50,.badge-soft-blue) { background:#1b3758; color:#9fcdff; border-color:#2f5178; }
+  [data-theme=dark] :is(.bg-amber-50,.badge-soft-amber) { background:#44351e; color:#ffcf81; border-color:#735b32; }
+  [data-theme=dark] .badge-soft-purple { background:#392d53; color:#d9c4ff; border-color:#5a4881; }
+  [data-theme=dark] .custom-scroll::-webkit-scrollbar-track { background:var(--surface); }
+  [data-theme=dark] .custom-scroll::-webkit-scrollbar-thumb { background:#49616a; }
+}

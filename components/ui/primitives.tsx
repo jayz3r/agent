@@ -1,5 +1,7 @@
 'use client';
 
+import { usePreferences } from '@/components/Preferences';
+
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type FormEvent, type CSSProperties, type ReactNode } from 'react';
 import ToastContainer from './ToastContainer';
 import { X } from 'lucide-react';
@@ -86,6 +88,7 @@ export function Modal({
   size?: 'sm' | 'md';
   children: ReactNode;
 }) {
+  const { t } = usePreferences();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const node = dialog.current!;
@@ -114,15 +117,15 @@ export function Modal({
       <form onSubmit={submit} className="space-y-4">
         <div className="flex justify-between items-center gap-4">
           <h2>{title}</h2>
-          <button type="button" disabled={pending} onClick={onClose} aria-label="Закрыть" className="tool">
+          <button type="button" disabled={pending} onClick={onClose} aria-label={t('Закрыть')} className="tool">
             <X size={18} />
           </button>
         </div>
         {children}
         <div className="flex justify-end flex-wrap gap-2 pt-3 border-t">
-          <Btn tone="outline" disabled={pending} onClick={onClose}>Отмена</Btn>
+          <Btn tone="outline" disabled={pending} onClick={onClose}>{t('Отмена')}</Btn>
           <Btn type="submit" disabled={submitDisabled || pending}>
-            {pending ? 'Выполняется…' : submitLabel}
+            {pending ? t('Выполняется…') : t(submitLabel)}
           </Btn>
         </div>
       </form>
@@ -162,18 +165,19 @@ export function DataTable({
   mono?: boolean;
   header?: ReactNode;
 }) {
+  const { t } = usePreferences();
   return (
     <div className="data">
       {header}
-      <div className="overflow-x-auto custom-scroll" tabIndex={0} role="region" aria-label="Таблица данных">
+      <div className="overflow-x-auto custom-scroll" tabIndex={0} role="region" aria-label={t('Таблица данных')}>
         <table
           style={Object.fromEntries(columns.map((c, i) => ['--col-' + (i + 1), JSON.stringify(c.label)])) as CSSProperties}
           className={`w-full text-left text-xs ${mono ? 'font-mono' : ''}`}>
           <thead className={`bg-slate-50 border-b border-slate-200 text-slate-500 font-medium ${mono ? 'font-sans' : ''}`}>
             <tr>
               {columns.map((c) => (
-                <th scope="col" key={c.label} className={`p-3 ${c.className ?? ''}`}>
-                  {c.label}
+                <th scope="col" key={t(c.label)} className={`p-3 ${c.className ?? ''}`}>
+                  {t(c.label)}
                 </th>
               ))}
             </tr>
