@@ -5,11 +5,16 @@ import { usePreferences } from '@/components/Preferences';
 import { useState } from 'react';
 import {
   ArrowDownLeft, ArrowUpRight, ChartColumn, GraduationCap, Landmark, ReceiptText,
-  Table2, Wallet, type LucideIcon,
+  Table2, UserRoundPlus, Wallet, type LucideIcon,
 } from 'lucide-react';
 import { fmt, fmtInt } from '@/lib/format';
 import { useStore } from '@/store/useStore';
-import { useSummary } from '@/store/hooks';
+import dynamic from 'next/dynamic';
+import { Btn } from '../ui/primitives';
+import { usePerms, useSummary } from '@/store/hooks';
+
+const StudentModal = dynamic(() => import('../modals/StudentModal'));
+const ExpenseModal = dynamic(() => import('../modals/ExpenseModal'));
 
 function Metric({ label, amount, hint, icon: Icon, unit = 'сом' }: {
   label: string; amount: number; hint: string; icon: LucideIcon; unit?: string;
@@ -123,9 +128,21 @@ export default function DashboardTab() {
   const { t } = usePreferences();
   const config = useStore((s) => s.config);
   const sum = useSummary();
+  const perms = usePerms();
+  const [modal, setModal] = useState<'expense' | 'student' | null>(null);
   return (
     <section className="dashboard">
-      <h1>{t('Финансовый обзор')}</h1>
+      <header className="overview-title">
+        <h1>{t('Финансовый обзор')}</h1>
+        <div>
+          {perms.expenses && <Btn tone="outline" onClick={() => setModal('expense')}>
+            <ReceiptText size={16} />{t('Внести расход')}
+          </Btn>}
+          {perms.students && <Btn onClick={() => setModal('student')}>
+            <UserRoundPlus size={16} />{t('Добавить ученика')}
+          </Btn>}
+        </div>
+      </header>
       <div className="metrics">
         <Metric label={t('Чистая прибыль')} amount={sum.netProfit} hint={t('Выручка за вычетом расходов')} icon={Wallet} />
         <Metric label={t('Выручка')} amount={sum.revenueKgs} hint={t('Вознаграждение агента · 50%')} icon={ArrowDownLeft} />
@@ -141,6 +158,8 @@ export default function DashboardTab() {
         <Metric label={t('К перечислению')} amount={sum.payableRub} hint={t('Принципалу в РФ · 3110')} unit="руб." icon={Landmark} />
         <Metric label={t('Единый налог') + ' ' + config.agentTaxRate + '%'} amount={sum.taxDue} hint={t('К уплате в ГНС КР')} icon={ReceiptText} />
       </div>
+      {modal === 'student' && perms.students && <StudentModal onClose={() => setModal(null)} />}
+      {modal === 'expense' && perms.expenses && <ExpenseModal onClose={() => setModal(null)} />}
     </section>
   );
 }

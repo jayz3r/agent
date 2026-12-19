@@ -66,7 +66,10 @@ export default function LoginScreen() {
         <img src="/issyk-kul-828.avif" alt="" width="1122" height="1402" fetchPriority="high"
           srcSet="/issyk-kul-480.avif 480w, /issyk-kul-828.avif 828w, /issyk-kul-1122.avif 1122w"
           sizes="(max-width: 760px) 100vw, 50vw" />
-        <figcaption><MapPin size={16} aria-hidden="true" /> {t('Иссык-Куль, Кыргызстан')}</figcaption>
+        <figcaption>
+          <strong>{t('Финансовый учёт')}</strong>
+          <span><MapPin size={16} aria-hidden="true" /> {t('Иссык-Куль, Кыргызстан')}</span>
+        </figcaption>
       </figure>
     </main>
   );
