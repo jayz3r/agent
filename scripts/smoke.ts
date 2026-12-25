@@ -74,9 +74,9 @@ async function main() {
   r = await acc.call('POST', `/api/students/${stu3.id}/payments`, { kgs: 99999, accountId: kgsBank.id });
   check('overpaying a debt -> 422', r.status === 422, r.data);
 
-  r = await acc.call('POST', '/api/principal', { kind: 'send_to_principal', rub: 5000, rate: 1.0822, accountId: kgsBank.id });
+  r = await acc.call('POST', '/api/principal', { kind: 'send_to_principal', rub: 5000, allocations: [{ studentId: stu3.id, rub: 5000 }], rate: 1.0822, accountId: kgsBank.id });
   check('send 5 000 RUB to principal', r.status === 200, r.data);
-  r = await acc.call('POST', '/api/principal', { kind: 'receive_reward', rub: 5000, rate: 1.0822, accountId: kgsBank.id });
+  r = await acc.call('POST', '/api/principal', { kind: 'receive_reward', rub: 5000, allocations: [{ studentId: stu3.id, rub: 5000 }], rate: 1.0822, accountId: kgsBank.id });
   check('receive reward 5 000 RUB', r.status === 200, r.data);
   s = await acc.state();
   check('tax accrued 1 082.20', near(s.summary.taxAccrued, 1082.2), s.summary.taxAccrued);
@@ -105,7 +105,7 @@ async function main() {
   check('cash balance never negative', cashAfter >= 0 && near(cashAfter, cashBefore - okCount * 1000), cashAfter);
 
   // new reward -> new tax; then 6 parallel tax payments must pay it exactly once
-  await acc.call('POST', '/api/principal', { kind: 'receive_reward', rub: 1000, rate: 1.0822, accountId: kgsBank.id });
+  await acc.call('POST', '/api/principal', { kind: 'receive_reward', rub: 1000, allocations: [{ studentId: stu3.id, rub: 1000 }], rate: 1.0822, accountId: kgsBank.id });
   const taxes = await Promise.all(Array.from({ length: 6 }, () => acc.call('POST', '/api/taxes/pay', { accountId: kgsBank.id })));
   check('6 parallel tax payments: exactly 1 succeeds', taxes.filter((t) => t.status === 200).length === 1, taxes.map((t) => t.status));
 

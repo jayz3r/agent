@@ -59,9 +59,21 @@ export const newExpenseSchema = z.object({
   accountId: z.uuid('Выберите счёт'),
 });
 
+const rubAmount = positive.multipleOf(0.01, 'Укажите сумму с точностью до копейки');
+const allocations = z.array(z.object({
+  studentId: z.uuid('Выберите студента').transform(id => id.toLowerCase()),
+  rub: rubAmount,
+})).min(1, 'Выберите студента').max(1000).refine(
+  rows => new Set(rows.map(r => r.studentId)).size === rows.length,
+  'Студенты не должны повторяться',
+);
+
+export const allocationSchema = z.object({ transactionId: z.uuid(), allocations });
+
 export const transferSchema = z.object({
   kind: z.enum(['send_to_principal', 'receive_reward']),
-  rub: positive,
+  rub: rubAmount,
+  allocations: allocations.optional(),
   rate: z.number().finite().positive('Укажите курс').max(1000),
   accountId: z.uuid('Выберите счёт'),
   desc: str(500).default(''),

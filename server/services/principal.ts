@@ -1,21 +1,51 @@
-import { eq, sql } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
+import type { Allocation } from '@/lib/types';
 import type { z } from 'zod';
 import { accountCode } from '@/lib/calc';
 import { fmtInt } from '@/lib/format';
 import { audit } from '../audit';
 import { requirePerm, type Auth } from '../auth/guard';
-import { getDb, principalTransactions, taxPayments } from '../db';
+import { getDb, principalAllocations, principalTransactions, students, taxPayments, type Tx } from '../db';
 import { getSettings } from '../db/queries';
 import { HttpError } from '../http';
 import { mulBps, rateToE4, rubToKgs, toMajor, toMinor } from '../money';
-import type { payTaxSchema, transferSchema } from '../schemas';
+import type { allocationSchema, payTaxSchema, transferSchema } from '../schemas';
 import { getAccount, moveMoney, postLedger, requireKgsAccount, type NewEntry } from './ledger';
 import { today } from '../time';
 
 const actor = (a: Auth) => ({ id: a.user.id, name: a.user.name, role: a.user.role });
 
+async function saveAllocations(tx: Tx, row: typeof principalTransactions.$inferSelect, allocations: Allocation[]) {
+  const parts = allocations.map(a => ({ transactionId: row.id, studentId: a.studentId, rubMinor: toMinor(a.rub) }));
+  if (parts.reduce((sum, part) => sum + part.rubMinor, 0) !== row.rubMinor)
+    throw new HttpError(422, 'Распределите всю сумму операции по студентам');
+  const selected = await tx.select({ id: students.id, date: students.date }).from(students)
+    .where(inArray(students.id, parts.map(p => p.studentId))).for('key share');
+  if (selected.length !== parts.length || selected.some(s => s.date > row.date))
+    throw new HttpError(422, 'Проверьте список студентов на дату операции');
+  await tx.insert(principalAllocations).values(parts);
+}
+
+/** Attach a historical operation once, without repeating the cash movement or tax. */
+export async function allocatePrincipal(auth: Auth, input: z.infer<typeof allocationSchema>) {
+  requirePerm(auth, 'principal', 'расчёты с принципалом');
+  requirePerm(auth, 'students', 'студенты');
+  await getDb().transaction(async tx => {
+    const [row] = await tx.select().from(principalTransactions)
+      .where(eq(principalTransactions.id, input.transactionId)).for('update');
+    if (!row) throw new HttpError(404, 'Операция не найдена');
+    const [existing] = await tx.select().from(principalAllocations)
+      .where(eq(principalAllocations.transactionId, row.id)).limit(1);
+    if (existing) throw new HttpError(409, 'Операция уже распределена');
+    await saveAllocations(tx, row, input.allocations);
+    await audit(tx, actor(auth), 'ALLOCATE', 'Принципал', `Операция ${row.id} распределена по студентам: ${input.allocations.length}`);
+  });
+}
+
 export async function transferPrincipal(auth: Auth, input: z.infer<typeof transferSchema>) {
   requirePerm(auth, 'principal', 'взаиморасчёты с Принципалом');
+  if (input.allocations) requirePerm(auth, 'students', 'студенты');
+  else if (auth.perms.students) throw new HttpError(422, 'Выберите студентов для распределения');
   return getDb().transaction(async (tx) => {
     const s = await getSettings(tx);
     const acc = await getAccount(tx, input.accountId);
@@ -48,6 +78,7 @@ export async function transferPrincipal(auth: Auth, input: z.infer<typeof transf
       })
       .returning();
 
+    if (input.allocations) await saveAllocations(tx, row, input.allocations);
     const entries: NewEntry[] = send
       ? [{ dt: '3110', kt: code, amountMinor: kgsMinor, description: 'Перечислено 100% средств Принципалу в РФ', doc: 'Платеж' }]
       : [

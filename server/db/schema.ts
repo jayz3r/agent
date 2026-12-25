@@ -10,6 +10,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uuid,
@@ -135,6 +136,16 @@ export const principalTransactions = pgTable('principal_transactions', {
   description: text('description').notNull(),
   createdAt: createdAt(),
 });
+
+export const principalAllocations = pgTable('principal_allocations', {
+  transactionId: uuid('transaction_id').notNull().references(() => principalTransactions.id),
+  studentId: uuid('student_id').notNull().references(() => students.id),
+  rubMinor: money('rub_minor').notNull(),
+}, (t) => [
+  primaryKey({ columns: [t.transactionId, t.studentId] }),
+  index('principal_allocations_student_idx').on(t.studentId),
+  check('principal_allocations_positive', sql`${t.rubMinor} > 0`),
+]);
 
 export const employees = pgTable('employees', {
   id: uuid('id').primaryKey().defaultRandom(),

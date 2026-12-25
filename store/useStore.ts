@@ -8,6 +8,7 @@ import type {
   Currency,
   Permissions,
   PrincipalTxType,
+  Allocation,
   Role,
   ServerState,
   User,
@@ -83,7 +84,8 @@ export interface Actions {
   addAccount: (i: { name: string; type: AccountType; currency: Currency; balance: number }) => Promise<boolean>;
   addExpense: (i: { category: string; desc: string; amount: number; accountId: string }) => Promise<boolean>;
 
-  transferPrincipal: (i: { kind: PrincipalTxType; rub: number; rate: number; accountId: string; desc: string }) => Promise<boolean>;
+  transferPrincipal: (i: { kind: PrincipalTxType; rub: number; rate: number; accountId: string; desc: string; allocations?: Allocation[] }) => Promise<boolean>;
+  allocatePrincipal: (transactionId: string, allocations: Allocation[]) => Promise<boolean>;
   payTaxes: (accountId: string) => Promise<boolean>;
 
   addUser: (i: { name: string; email: string; phone: string; role: Role; password: string }) => Promise<boolean>;
@@ -167,6 +169,8 @@ export const useStore = create<Store>()((set, get) => {
     addAccount: (i) => run(() => api('/accounts', { body: i }), `Счет ${i.name.trim()} открыт`),
     addExpense: (i) => run(() => api('/expenses', { body: i }), `Расход ${fmtInt(i.amount)} сом списан`),
 
+    allocatePrincipal: (transactionId, allocations) =>
+      run(() => api('/principal', { method: 'PUT', body: { transactionId, allocations } }), 'Операция распределена'),
     transferPrincipal: (i) =>
       run(
         () => api('/principal', { body: i }),

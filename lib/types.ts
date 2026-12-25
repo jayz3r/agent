@@ -71,7 +71,13 @@ export interface Account {
 
 export type PrincipalTxType = 'send_to_principal' | 'receive_reward';
 
+export interface Allocation {
+  studentId: string;
+  rub: number;
+}
+
 export interface PrincipalTx {
+  allocations: Allocation[];
   id: string;
   date: string;
   type: PrincipalTxType;

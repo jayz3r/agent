@@ -12,6 +12,7 @@ import {
   getDb,
   ledgerEntries,
   principalTransactions,
+  principalAllocations,
   settings,
   studentPayments,
   students,
@@ -103,10 +104,13 @@ async function main() {
       { studentId: s2.id, date: '2026-10-10', kgsMinor: 2_000_000, rubMinor: 1_848_087, rateE4: 10822, accountId: demirKgs.id },
     ]);
 
-    await tx.insert(principalTransactions).values([
+    const operations = await tx.insert(principalTransactions).values([
       { date: '2026-10-06', type: 'send_to_principal', rubMinor: 4_000_000, rateE4: 10822, kgsMinor: 4_328_800, accountId: demirKgs.id, description: '100% перечисление за обучение в РФ' },
       { date: '2026-10-12', type: 'receive_reward', rubMinor: 2_000_000, rateE4: 10822, kgsMinor: 2_164_400, taxAccruedMinor: 86_576, accountId: demirKgs.id, description: 'Возврат агентского вознаграждения 50%' },
-    ]);
+    ]).returning();
+    await tx.insert(principalAllocations).values(operations.map(t => ({
+      transactionId: t.id, studentId: s1.id, rubMinor: t.rubMinor,
+    })));
 
     await tx.insert(employees).values([
       { name: 'Токтогулов Марат', position: 'Старший куратор курсов', grossMinor: 3_500_000, isPensioner: false, deductionMinor: 65000 },

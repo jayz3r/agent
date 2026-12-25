@@ -9,6 +9,7 @@ import {
   getDb,
   ledgerEntries,
   principalTransactions,
+  principalAllocations,
   studentPayments,
   students,
   taxPayments,
@@ -33,7 +34,7 @@ export async function buildState(auth: Auth): Promise<ServerState> {
   // Anyone who can post a cash operation has to pick an account.
   const needsAccounts = p.accounts || p.students || p.principal || p.expenses || p.taxes;
 
-  const [userRows, studentRows, paymentRows, accountRows, principalRows, employeeRows, expenseRows, ledgerRows, taxRows, auditRows, totals] =
+  const [userRows, studentRows, paymentRows, accountRows, principalRows, employeeRows, expenseRows, ledgerRows, taxRows, auditRows, totals, splits] =
     await Promise.all([
       db.select().from(users).orderBy(asc(users.createdAt)),
       p.students ? db.select().from(students).orderBy(desc(students.date), desc(students.createdAt)) : none<typeof students.$inferSelect>(),
@@ -47,7 +48,15 @@ export async function buildState(auth: Auth): Promise<ServerState> {
       p.taxes ? db.select().from(taxPayments).orderBy(asc(taxPayments.createdAt)) : none<typeof taxPayments.$inferSelect>(),
       p.audit ? db.select().from(auditLog).orderBy(desc(auditLog.ts)).limit(500) : none<typeof auditLog.$inferSelect>(),
       loadSummary(db, s),
+      p.principal && p.students ? db.select().from(principalAllocations) : none<typeof principalAllocations.$inferSelect>(),
     ]);
+
+  const byTransaction = new Map<string, ServerState['principalTransactions'][number]['allocations']>();
+  for (const split of splits) {
+    const rows = byTransaction.get(split.transactionId) ?? [];
+    rows.push({ studentId: split.studentId, rub: toMajor(split.rubMinor) });
+    byTransaction.set(split.transactionId, rows);
+  }
 
   return {
     me: auth.user,
@@ -84,6 +93,7 @@ export async function buildState(auth: Auth): Promise<ServerState> {
     })),
     accounts: accountRows.map((r) => ({ id: r.id, name: r.name, type: r.type, currency: r.currency, balance: toMajor(r.balanceMinor) })),
     principalTransactions: principalRows.map((r) => ({
+      allocations: byTransaction.get(r.id) ?? [],
       id: r.id,
       date: r.date,
       type: r.type,

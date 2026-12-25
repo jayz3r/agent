@@ -4,7 +4,7 @@ import { accountCode } from '@/lib/calc';
 import { fmtInt } from '@/lib/format';
 import { audit } from '../audit';
 import { requireDelete, requirePerm, type Auth } from '../auth/guard';
-import { getDb, studentPayments, students, type Executor } from '../db';
+import { getDb, principalAllocations, studentPayments, students, type Executor } from '../db';
 import { getSettings } from '../db/queries';
 import { HttpError } from '../http';
 import { kgsToRub, rubToKgs, toMajor, toMinor } from '../money';
@@ -99,6 +99,9 @@ export async function recordPayment(auth: Auth, studentId: string, input: z.infe
 export async function deleteStudent(auth: Auth, id: string) {
   await requireDelete(auth, `студента #${id}`);
   await getDb().transaction(async (tx) => {
+    await tx.select({ id: students.id }).from(students).where(eq(students.id, id)).for('update');
+    const [split] = await tx.select().from(principalAllocations).where(eq(principalAllocations.studentId, id)).limit(1);
+    if (split) throw new HttpError(409, 'Нельзя удалить студента с расчётами по принципалу');
     const [{ n }] = await tx
       .select({ n: sql<number>`count(*)::int` })
       .from(studentPayments)
